@@ -1,0 +1,9 @@
+{
+  "name": "Raster Lab",
+  "short_name": "Raster Lab",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1512",
+  "theme_color": "#14251d",
+  "description": "Client-side RGB raster enhancement and land-cover exploration."
+}

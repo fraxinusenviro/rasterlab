@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14251d" />
+  <title>Raster Lab</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">RL</div>
+      <div>
+        <h1>Raster Lab</h1>
+        <p>RGB imagery enhancement and land-cover exploration</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="button secondary">
+        <input id="imageUpload" type="file" accept="image/*" hidden />
+        Open imagery
+      </label>
+      <button id="resetButton" class="button ghost">Reset</button>
+      <button id="exportButton" class="button">Export PNG</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel controls-panel">
+      <section class="control-section">
+        <div class="section-heading">
+          <span class="step-number">1</span>
+          <div>
+            <h2>Transform</h2>
+            <p>Create synthetic bands from RGB imagery.</p>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Preview transform</span>
+          <select id="previewTransform"></select>
+        </label>
+
+        <div class="field two-col">
+          <label>
+            <span>Contrast</span>
+            <input id="contrast" type="range" min="0.25" max="3" step="0.05" value="1" />
+          </label>
+          <output id="contrastValue">1.00×</output>
+        </div>
+
+        <div class="field two-col">
+          <label>
+            <span>Gamma</span>
+            <input id="gamma" type="range" min="0.25" max="3" step="0.05" value="1" />
+          </label>
+          <output id="gammaValue">1.00</output>
+        </div>
+
+        <div class="field two-col">
+          <label>
+            <span>Texture radius</span>
+            <input id="textureRadius" type="range" min="1" max="8" step="1" value="2" />
+          </label>
+          <output id="textureRadiusValue">2 px</output>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-heading">
+          <span class="step-number">2</span>
+          <div>
+            <h2>Composite</h2>
+            <p>Assign synthetic bands to display channels.</p>
+          </div>
+        </div>
+
+        <div class="channel-grid">
+          <label class="channel red">
+            <span>Display R</span>
+            <select id="channelR"></select>
+          </label>
+          <label class="channel green">
+            <span>Display G</span>
+            <select id="channelG"></select>
+          </label>
+          <label class="channel blue">
+            <span>Display B</span>
+            <select id="channelB"></select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Preset</span>
+          <select id="presetSelect">
+            <option value="natural">Natural colour</option>
+            <option value="vegetation">Vegetation separation</option>
+            <option value="materials">Surface materials</option>
+            <option value="wetness">Wetness screening</option>
+            <option value="forest">Forest texture</option>
+            <option value="disturbance">Disturbance</option>
+            <option value="multiscale">Multi-scale texture</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="control-section">
+        <div class="section-heading">
+          <span class="step-number">3</span>
+          <div>
+            <h2>Blend</h2>
+            <p>Mix the composite with the original imagery.</p>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Blend mode</span>
+          <select id="blendMode">
+            <option value="normal">Normal</option>
+            <option value="multiply">Multiply</option>
+            <option value="screen">Screen</option>
+            <option value="overlay">Overlay</option>
+            <option value="difference">Difference</option>
+            <option value="softlight">Soft light</option>
+            <option value="luminosity">Luminosity</option>
+          </select>
+        </label>
+
+        <div class="field two-col">
+          <label>
+            <span>Composite opacity</span>
+            <input id="blendOpacity" type="range" min="0" max="1" step="0.01" value="1" />
+          </label>
+          <output id="blendOpacityValue">100%</output>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-heading">
+          <span class="step-number">4</span>
+          <div>
+            <h2>Classify</h2>
+            <p>Generate a simple threshold-based candidate class.</p>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Classification score</span>
+          <select id="classScore">
+            <option value="vegetationScore">Vegetation likelihood</option>
+            <option value="waterScore">Water / shadow likelihood</option>
+            <option value="bareScore">Bare ground likelihood</option>
+            <option value="builtScore">Built surface likelihood</option>
+          </select>
+        </label>
+
+        <div class="field two-col">
+          <label>
+            <span>Threshold</span>
+            <input id="classThreshold" type="range" min="0" max="1" step="0.01" value="0.58" />
+          </label>
+          <output id="classThresholdValue">0.58</output>
+        </div>
+
+        <label class="toggle-row">
+          <input id="showClassification" type="checkbox" />
+          <span>Show classification mask</span>
+        </label>
+
+        <div class="mask-options">
+          <label class="field">
+            <span>Mask colour</span>
+            <input id="maskColor" type="color" value="#ffbf3f" />
+          </label>
+          <div class="field two-col">
+            <label>
+              <span>Mask opacity</span>
+              <input id="maskOpacity" type="range" min="0" max="1" step="0.01" value="0.58" />
+            </label>
+            <output id="maskOpacityValue">58%</output>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="viewer-shell">
+      <div class="viewer-toolbar">
+        <div class="segmented">
+          <button class="active" data-view="result">Result</button>
+          <button data-view="original">Original</button>
+          <button data-view="transform">Transform</button>
+          <button data-view="swipe">Swipe</button>
+        </div>
+        <div class="status">
+          <span id="imageDimensions">1024 × 768</span>
+          <span class="status-dot"></span>
+          <span id="pixelReadout">Move over image to inspect</span>
+        </div>
+      </div>
+
+      <div id="canvasStage" class="canvas-stage">
+        <canvas id="mainCanvas"></canvas>
+        <div id="swipeDivider" class="swipe-divider hidden">
+          <div class="swipe-handle">↔</div>
+        </div>
+        <div class="canvas-hint">
+          Upload any RGB image, or use the generated sample landscape.
+        </div>
+      </div>
+
+      <div class="legend-strip">
+        <div>
+          <strong id="legendTitle">Natural colour</strong>
+          <span id="legendSubtitle">Original RGB imagery</span>
+        </div>
+        <div class="legend-gradient" id="legendGradient"></div>
+      </div>
+    </section>
+
+    <aside class="panel insights-panel">
+      <section class="insight-card">
+        <div class="card-label">Current recipe</div>
+        <h3 id="recipeTitle">Natural colour</h3>
+        <p id="recipeDescription">Original RGB channels with no spectral substitution.</p>
+        <div class="recipe-code" id="recipeCode">R = Red · G = Green · B = Blue</div>
+      </section>
+
+      <section class="insight-card">
+        <div class="card-label">Image statistics</div>
+        <div class="stats-grid">
+          <div><span>Mean brightness</span><strong id="meanBrightness">—</strong></div>
+          <div><span>Mean saturation</span><strong id="meanSaturation">—</strong></div>
+          <div><span>High vegetation</span><strong id="vegPercent">—</strong></div>
+          <div><span>Dark surface</span><strong id="darkPercent">—</strong></div>
+        </div>
+      </section>
+
+      <section class="insight-card compact">
+        <div class="card-label">Interpretation notes</div>
+        <ul id="interpretationNotes">
+          <li>Recolouring does not create new spectral information.</li>
+          <li>Use texture and local contrast to separate classes with similar colour.</li>
+          <li>Validate candidate classes against field data or independent imagery.</li>
+        </ul>
+      </section>
+
+      <section class="insight-card compact">
+        <div class="card-label">Suggested workflow</div>
+        <ol>
+          <li>Select a diagnostic preset.</li>
+          <li>Adjust contrast, gamma, and texture scale.</li>
+          <li>Compare against the original with Swipe.</li>
+          <li>Apply a threshold and export the candidate mask.</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>Raster Lab prototype · Client-side processing only</span>
+    <span>No imagery is uploaded to a server</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
